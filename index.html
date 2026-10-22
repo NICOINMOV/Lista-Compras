@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Compras</title>
+<meta name="description" content="Lista de compras semanal por tienda, con pauta SIBO.">
+<meta name="theme-color" content="#2f6b42">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Compras">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,650&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{
+    /* monocromático verde pastel — todo deriva de un solo matiz (~145°) */
+    --bg:#eef6ef;
+    --surface:#ffffff;
+    --surface-2:#e2f0e4;
+    --ink:#1d3322;
+    --muted:#5f7a65;
+    --line:#cfe6d3;
+    --accent:#3f8a5c;
+    --accent-soft:#d7eedb;
+
+    --tier-1:#dcf0e0; --tier-1-ink:#2a6b41;
+    --tier-2:#c3e6cb; --tier-2-ink:#255c3a;
+    --tier-3:#a7d9b4; --tier-3-ink:#1f4e32;
+    --tier-4:#8bcc9d; --tier-4-ink:#17422b;
+
+    --appbar-bg:#ffffff;
+    --tabbar-bg:#ffffff;
+    --shadow:0 -1px 0 var(--line), 0 -8px 20px -12px rgba(29,51,34,.16);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#101712; --surface:#17211a; --surface-2:#1d2a21;
+      --ink:#e3f0e6; --muted:#9bb6a2; --line:#28392e;
+      --accent:#7bd198; --accent-soft:#1f3327;
+
+      --tier-1:#1c2e22; --tier-1-ink:#8fdba5;
+      --tier-2:#20392a; --tier-2-ink:#86cf9d;
+      --tier-3:#234330; --tier-3-ink:#7cc492;
+      --tier-4:#275037; --tier-4-ink:#72b987;
+
+      --appbar-bg:#131c15; --tabbar-bg:#131c15;
+      --shadow:0 -1px 0 var(--line), 0 -8px 20px -12px rgba(0,0,0,.55);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#101712; --surface:#17211a; --surface-2:#1d2a21;
+    --ink:#e3f0e6; --muted:#9bb6a2; --line:#28392e;
+    --accent:#7bd198; --accent-soft:#1f3327;
+
+    --tier-1:#1c2e22; --tier-1-ink:#8fdba5;
+    --tier-2:#20392a; --tier-2-ink:#86cf9d;
+    --tier-3:#234330; --tier-3-ink:#7cc492;
+    --tier-4:#275037; --tier-4-ink:#72b987;
+
+    --appbar-bg:#131c15; --tabbar-bg:#131c15;
+    --shadow:0 -1px 0 var(--line), 0 -8px 20px -12px rgba(0,0,0,.55);
+  }
+
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    line-height:1.45;
+    overscroll-behavior:none;
+    margin:0;
+  }
+  h1,h2,h3{ font-family:'Source Serif 4', Georgia, serif; text-wrap:balance; margin:0; }
+  .mono,.qty{ font-family:'IBM Plex Mono', Consolas, monospace; font-variant-numeric:tabular-nums; }
+  button{ font-family:inherit; border:none; background:none; color:inherit; }
+
+  .app{
+    max-width:430px; margin:0 auto; min-height:100vh;
+    display:flex; flex-direction:column;
+    background:var(--bg);
+    position:relative;
+  }
+
+  .appbar{
+    position:sticky; top:0; z-index:5;
+    background:var(--appbar-bg);
+    border-bottom:1px solid var(--line);
+    padding-top:env(safe-area-inset-top);
+  }
+  .appbar-main{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 18px 12px;
+  }
+  .appbar-title{ font-size:20px; font-weight:650; }
+  .appbar-ring{ position:relative; width:40px; height:40px; flex:0 0 auto; }
+  .appbar-ring svg{ width:40px; height:40px; transform:rotate(-90deg); }
+  .appbar-ring circle{ fill:none; stroke-width:4; }
+  .appbar-ring .track{ stroke:var(--surface-2); }
+  .appbar-ring .fill{ stroke:var(--accent); stroke-linecap:round; transition:stroke-dashoffset .3s ease; }
+  .appbar-ring .pct{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:10px; font-weight:600; font-family:'IBM Plex Mono', monospace; color:var(--ink);
+  }
+
+  .app-content{ flex:1; overflow-y:auto; padding:0 16px 24px; -webkit-overflow-scrolling:touch; }
+  .tab-panel{ display:none; animation:fadein .18s ease; }
+  .tab-panel.active{ display:block; }
+  @keyframes fadein{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;} }
+
+  .hero-sub{ color:var(--muted); font-size:13.5px; margin:16px 0 18px; max-width:52ch; }
+  .big-ring-wrap{ display:flex; justify-content:center; margin:6px 0 20px; }
+  .big-ring{ position:relative; width:150px; height:150px; }
+  .big-ring svg{ width:150px; height:150px; transform:rotate(-90deg); }
+  .big-ring circle{ fill:none; stroke-width:10; }
+  .big-ring .track{ stroke:var(--surface-2); }
+  .big-ring .fill{ stroke:var(--accent); stroke-linecap:round; transition:stroke-dashoffset .4s ease; }
+  .big-ring .center{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .big-ring .center .num{ font-family:'IBM Plex Mono',monospace; font-size:26px; font-weight:600; }
+  .big-ring .center .lbl{ font-size:11px; color:var(--muted); margin-top:2px; }
+
+  .store-rows{ display:flex; flex-direction:column; gap:8px; margin-bottom:22px; }
+  .store-row{
+    display:flex; align-items:center; gap:12px;
+    background:var(--surface); border:1px solid var(--line); border-radius:12px;
+    padding:12px 14px; text-align:left; width:100%;
+  }
+  .store-row .swatch{ width:10px; height:10px; border-radius:50%; flex:0 0 auto; }
+  .store-row .body{ flex:1; min-width:0; }
+  .store-row .name{ font-size:14.5px; font-weight:600; }
+  .store-row .bar{ height:5px; border-radius:4px; background:var(--surface-2); margin-top:6px; overflow:hidden; }
+  .store-row .bar-fill{ height:100%; border-radius:4px; background:var(--accent); }
+  .store-row .count{ font-size:12px; color:var(--muted); font-family:'IBM Plex Mono',monospace; flex:0 0 auto; }
+  .store-row .chev{ color:var(--muted); font-size:15px; flex:0 0 auto; }
+
+  .tip-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:14px;
+    padding:16px 18px; margin-bottom:10px;
+  }
+  .tip-card h3{ font-size:15px; margin-bottom:10px; }
+  .tip-card ul{ margin:0; padding-left:16px; display:flex; flex-direction:column; gap:7px; }
+  .tip-card li{ font-size:13px; }
+
+  .panel-note{ color:var(--muted); font-size:13px; margin:14px 0; }
+  .subgroup-title{
+    font-size:11.5px; font-weight:600; letter-spacing:.05em; text-transform:uppercase;
+    color:var(--muted); margin:18px 2px 8px;
+  }
+  .subgroup-title:first-of-type{ margin-top:4px; }
+
+  .items{ display:flex; flex-direction:column; gap:1px; background:var(--line); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .item{
+    display:flex; align-items:flex-start; gap:12px;
+    background:var(--surface); padding:12px 14px;
+    transition:background .15s;
+  }
+  .item:active{ background:var(--surface-2); }
+  .check{
+    flex:0 0 auto; width:24px; height:24px; border-radius:50%;
+    border:2px solid var(--line); margin-top:1px;
+    display:flex; align-items:center; justify-content:center;
+    transition:background .15s, border-color .15s;
+  }
+  .check svg{ width:13px; height:13px; opacity:0; transition:opacity .15s; }
+  .item.checked .check{ background:var(--accent); border-color:var(--accent); }
+  .item.checked .check svg{ opacity:1; }
+  .item .body{ flex:1; min-width:0; }
+  .item .name{ font-size:14.5px; font-weight:500; }
+  .item .note{ font-size:12px; color:var(--muted); margin-top:3px; line-height:1.4; }
+  .item .qty{ flex:0 0 auto; font-size:12px; color:var(--ink); background:var(--surface-2); padding:3px 8px; border-radius:6px; white-space:nowrap; margin-top:1px; }
+  .item.checked .name, .item.checked .note{ opacity:.4; text-decoration:line-through; }
+
+  .tabbar{
+    position:sticky; bottom:0; z-index:5;
+    display:flex; justify-content:space-around;
+    background:var(--tabbar-bg); border-top:1px solid var(--line);
+    box-shadow:var(--shadow);
+    padding:6px 4px env(safe-area-inset-bottom);
+  }
+  .tabbar button{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:3px;
+    padding:6px 2px 8px; color:var(--muted); font-size:10.5px; font-weight:500;
+    border-radius:10px; position:relative;
+  }
+  .tabbar button .ic{ width:19px; height:19px; }
+  .tabbar button .ic svg{ width:100%; height:100%; }
+  .tabbar button.active{ color:var(--accent); }
+  .tabbar button .dot{
+    position:absolute; top:3px; right:22%;
+    width:6px; height:6px; border-radius:50%; background:var(--accent);
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="appbar">
+    <div class="appbar-main">
+      <div class="appbar-title" id="tabTitle">Resumen</div>
+      <div class="appbar-ring">
+        <svg viewBox="0 0 40 40">
+          <circle class="track" cx="20" cy="20" r="16"></circle>
+          <circle class="fill" id="ringFillTop" cx="20" cy="20" r="16" stroke-dasharray="100.5" stroke-dashoffset="100.5"></circle>
+        </svg>
+        <div class="pct" id="ringPctTop">0%</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-content">
+
+    <section class="tab-panel active" data-panel="resumen">
+      <p class="hero-sub">1 persona · Antofagasta · cocinas en tandas de 2–3 días. Toca una tienda para ir a su lista.</p>
+
+      <div class="big-ring-wrap">
+        <div class="big-ring">
+          <svg viewBox="0 0 150 150">
+            <circle class="track" cx="75" cy="75" r="65"></circle>
+            <circle class="fill" id="ringFillBig" cx="75" cy="75" r="65" stroke-dasharray="408.4" stroke-dashoffset="408.4"></circle>
+          </svg>
+          <div class="center">
+            <div class="num" id="bigNum">0/29</div>
+            <div class="lbl">comprados</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="store-rows" id="storeRows"></div>
+
+      <div class="tip-card">
+        <h3>Trucos para que no se te pudra nada</h3>
+        <ul>
+          <li><strong>Congela la proteína al llegar:</strong> porciona el pollo en bolsas de 150 g — descongelas solo lo que vas a cocinar.</li>
+          <li><strong>Escalona la maduración:</strong> pide la fruta en distintos puntos (paltas y plátanos) para que no madure toda junta.</li>
+          <li><strong>Divide la feria en 2 vueltas:</strong> calza con tus tandas de cocina de 2-3 días.</li>
+          <li><strong>Papas fuera del refrigerador</strong>, en oscuro y ventilado.</li>
+          <li><strong>Hojas verdes envueltas en papel absorbente</strong> dentro de una bolsa o pote.</li>
+          <li><strong>Congela lo que sobre:</strong> piña cortada, carne cruda extra, porciones de budín ya listo.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="tab-panel" data-panel="huevos">
+      <p class="panel-note">A 6 huevos/día (desayuno + cena) necesitas ~42 a la semana, pero si haces el budín de acelga 2 veces usas menos huevo suelto.</p>
+      <div class="items">
+        <div class="item" data-id="h1">
+          <div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="body"><div class="name">Huevos</div><div class="note">Maple de 30 + media docena aparte, o 36 sueltos.</div></div>
+          <div class="qty">36 un.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" data-panel="jumbo">
+      <p class="panel-note">Compra todo junto y congela de inmediato en porciones diarias.</p>
+      <div class="items">
+        <div class="item" data-id="j1">
+          <div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="body"><div class="name">Pechuga de pollo</div><div class="note">Porciona en 7 bolsas de 150 g: congela 5, deja 2 en el refrigerador.</div></div>
+          <div class="qty">1 kg</div>
+        </div>
+        <div class="item" data-id="j2">
+          <div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="body"><div class="name">Carne molida o posta (budín de acelga)</div><div class="note">Si harás 2 budines, duplica y congela la mitad cruda.</div></div>
+          <div class="qty">350 g</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-panel" data-panel="super">
+      <p class="panel-note">Despensa y larga duración — todo de una vez, no hace falta repetir.</p>
+      <div class="items">
+        <div class="item" data-id="u1"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Arroz blanco</div><div class="note">Dura meses cerrado.</div></div><div class="qty">1 kg</div></div>
+        <div class="item" data-id="u2"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Papas</div><div class="note">Fuera del refrigerador, oscuro y ventilado: 2-3 semanas.</div></div><div class="qty">1 kg</div></div>
+        <div class="item" data-id="u3"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Aceite de oliva</div><div class="note">Para aliñar, no frituras fuertes.</div></div><div class="qty">500 ml</div></div>
+        <div class="item" data-id="u4"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Yogur griego Quillayes Protein</div><div class="note">Revisa la fecha de vencimiento más larga.</div></div><div class="qty">7×120 g</div></div>
+        <div class="item" data-id="u5"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Chía o linaza molida</div><div class="note">Dura +1 mes.</div></div><div class="qty">200 g</div></div>
+        <div class="item" data-id="u6"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Nueces o macadamias</div><div class="note">Guarda en el refrigerador.</div></div><div class="qty">200 g</div></div>
+        <div class="item" data-id="u7"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Almendras</div><div class="note">Tope ~10 unidades por porción.</div></div><div class="qty">1 bolsa chica</div></div>
+        <div class="item" data-id="u8"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Arándanos congelados</div><div class="note">No se pudren, son tu respaldo.</div></div><div class="qty">300 g</div></div>
+        <div class="item" data-id="u9"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Té manzanilla o jengibre</div><div class="note">Solo si te está faltando.</div></div><div class="qty">1 caja</div></div>
+        <div class="item" data-id="u10"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Yerba mate</div><div class="note">Reponer si queda poca.</div></div><div class="qty">según te quede</div></div>
+      </div>
+    </section>
+
+    <section class="tab-panel" data-panel="feria">
+      <p class="panel-note">2 vueltas en vez de 1 compra grande, para que calce con tus tandas de cocina.</p>
+
+      <div class="subgroup-title">Vuelta 1 — días 1 a 3/4</div>
+      <div class="items">
+        <div class="item" data-id="f1"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Pepino</div><div class="note">Para la ensalada del almuerzo.</div></div><div class="qty">2 un.</div></div>
+        <div class="item" data-id="f2"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Tomate</div><div class="note">2 maduros + 1 verde, para que no se pasen todos juntos.</div></div><div class="qty">3 un.</div></div>
+        <div class="item" data-id="f3"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Zapallo italiano</div><div class="note">Se guarda mal más de una semana.</div></div><div class="qty">2 un.</div></div>
+        <div class="item" data-id="f4"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Lechuga</div><div class="note">La que menos dura — cómela primero.</div></div><div class="qty">1 un.</div></div>
+        <div class="item" data-id="f5"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Palta</div><div class="note">1 madura + 1 verde. Rinde ~1/8 por comida.</div></div><div class="qty">2 un.</div></div>
+        <div class="item" data-id="f6"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Plátano</div><div class="note">Poco maduro — madura justo a tiempo.</div></div><div class="qty">3 un.</div></div>
+        <div class="item" data-id="f7"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Frutillas</div><div class="note">Se pasan rápido (3-4 días).</div></div><div class="qty">1 bandeja chica</div></div>
+        <div class="item" data-id="f8"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Kiwi</div><div class="note">Aguanta toda la semana si está firme.</div></div><div class="qty">3 un.</div></div>
+      </div>
+
+      <div class="subgroup-title">Vuelta 2 — días 4/5 a 7</div>
+      <div class="items">
+        <div class="item" data-id="f9"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Pepino</div><div class="note">Repón para la segunda mitad.</div></div><div class="qty">2 un.</div></div>
+        <div class="item" data-id="f10"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Tomate</div><div class="note">Igual que la vuelta 1.</div></div><div class="qty">2 un.</div></div>
+        <div class="item" data-id="f11"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Espinaca o acelga</div><div class="note">Para el budín o ensaladas — pésala para la receta.</div></div><div class="qty">1 atado</div></div>
+        <div class="item" data-id="f12"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Plátano</div><div class="note">Más maduros — para comer ya.</div></div><div class="qty">2 un.</div></div>
+        <div class="item" data-id="f13"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Piña</div><div class="note">Pela y corta al llegar; congela lo que no comas en 4-5 días.</div></div><div class="qty">1 un.</div></div>
+      </div>
+
+      <div class="subgroup-title">Compra única — dura toda la semana</div>
+      <div class="items">
+        <div class="item" data-id="f14"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Zanahoria</div><div class="note">2-3 semanas en el refrigerador.</div></div><div class="qty">1 malla chica</div></div>
+        <div class="item" data-id="f15"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Pimentón rojo</div><div class="note">Aguanta 1-2 semanas.</div></div><div class="qty">2 un.</div></div>
+        <div class="item" data-id="f16"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Mandarina o naranja</div><div class="note">De las que más aguantan.</div></div><div class="qty">5 un.</div></div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="tabbar">
+    <button data-tab="resumen" class="active">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9"/></svg></span>
+      <span>Resumen</span>
+    </button>
+    <button data-tab="huevos">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3C8 8 6 12 6 15a6 6 0 0 0 12 0c0-3-2-7-6-12Z"/></svg></span>
+      <span>Huevos</span>
+    </button>
+    <button data-tab="jumbo">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="9" width="16" height="9" rx="2"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/></svg></span>
+      <span>Jumbo</span>
+    </button>
+    <button data-tab="super">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h7.6a2 2 0 0 0 2-1.6L20 7H6"/></svg></span>
+      <span>Super</span>
+    </button>
+    <button data-tab="feria">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10h16l-1.5 9a2 2 0 0 1-2 1.7H7.5a2 2 0 0 1-2-1.7L4 10Z"/><path d="M8 10 9.5 4M16 10 14.5 4"/></svg></span>
+      <span>Feria</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+(function(){
+  var STORAGE_KEY = 'lista-compras-app-v1';
+  var LAST_TAB_KEY = 'lista-compras-app-lasttab-v1';
+  var state = {};
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) state = JSON.parse(raw) || {};
+  } catch (e) { state = {}; }
+
+  var STORES = [
+    { id:'huevos', label:'Fábrica de huevos', tier:'tier-1', ids:['h1'] },
+    { id:'jumbo',  label:'Jumbo',              tier:'tier-2', ids:['j1','j2'] },
+    { id:'super',  label:'Unimarc del Parque', tier:'tier-3', ids:['u1','u2','u3','u4','u5','u6','u7','u8','u9','u10'] },
+    { id:'feria',  label:'Feria',              tier:'tier-4', ids:['f1','f2','f3','f4','f5','f6','f7','f8','f9','f10','f11','f12','f13','f14','f15','f16'] }
+  ];
+  var ALL_IDS = STORES.reduce(function(acc,s){ return acc.concat(s.ids); }, []);
+  var TITLES = { resumen:'Resumen', huevos:'Fábrica de huevos', jumbo:'Jumbo', super:'Unimarc del Parque', feria:'Feria' };
+
+  function save(){ try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){} }
+
+  var items = Array.prototype.slice.call(document.querySelectorAll('.item'));
+  items.forEach(function(el){
+    var id = el.getAttribute('data-id');
+    if (state[id]) el.classList.add('checked');
+    el.addEventListener('click', function(){
+      var checked = !el.classList.contains('checked');
+      el.classList.toggle('checked', checked);
+      state[id] = checked;
+      save();
+      renderAll();
+    });
+  });
+
+  function ringOffset(circumference, pct){ return circumference - (circumference * pct / 100); }
+
+  var ringFillTop = document.getElementById('ringFillTop');
+  var ringPctTop = document.getElementById('ringPctTop');
+  var ringFillBig = document.getElementById('ringFillBig');
+  var bigNum = document.getElementById('bigNum');
+  var storeRowsEl = document.getElementById('storeRows');
+
+  var CIRC_TOP = 2*Math.PI*16;
+  var CIRC_BIG = 2*Math.PI*65;
+
+  function countChecked(ids){ return ids.filter(function(id){ return !!state[id]; }).length; }
+
+  function renderStoreRows(){
+    storeRowsEl.innerHTML = '';
+    STORES.forEach(function(s){
+      var done = countChecked(s.ids);
+      var total = s.ids.length;
+      var pct = total ? Math.round(done/total*100) : 0;
+      var row = document.createElement('button');
+      row.className = 'store-row';
+      row.innerHTML =
+        '<span class="swatch" style="background:var(--'+s.tier+')"></span>' +
+        '<span class="body"><span class="name">'+s.label+'</span>' +
+        '<span class="bar"><span class="bar-fill" style="width:'+pct+'%"></span></span></span>' +
+        '<span class="count">'+done+'/'+total+'</span>' +
+        '<span class="chev">›</span>';
+      row.addEventListener('click', function(){ selectTab(s.id); });
+      storeRowsEl.appendChild(row);
+    });
+  }
+
+  function renderAll(){
+    var totalDone = countChecked(ALL_IDS);
+    var totalAll = ALL_IDS.length;
+    var pctAll = totalAll ? Math.round(totalDone/totalAll*100) : 0;
+
+    ringFillTop.setAttribute('stroke-dasharray', CIRC_TOP.toFixed(1));
+    ringFillTop.setAttribute('stroke-dashoffset', ringOffset(CIRC_TOP, pctAll).toFixed(1));
+    ringPctTop.textContent = pctAll + '%';
+
+    ringFillBig.setAttribute('stroke-dasharray', CIRC_BIG.toFixed(1));
+    ringFillBig.setAttribute('stroke-dashoffset', ringOffset(CIRC_BIG, pctAll).toFixed(1));
+    bigNum.textContent = totalDone + '/' + totalAll;
+
+    renderStoreRows();
+
+    STORES.forEach(function(s){
+      var btn = document.querySelector('.tabbar button[data-tab="'+s.id+'"]');
+      if (!btn) return;
+      var existingDot = btn.querySelector('.dot');
+      var done = countChecked(s.ids);
+      var pending = s.ids.length - done;
+      if (pending > 0 && done > 0) {
+        if (!existingDot) { var dot = document.createElement('span'); dot.className = 'dot'; btn.appendChild(dot); }
+      } else if (existingDot) { existingDot.remove(); }
+    });
+  }
+
+  function selectTab(tab){
+    document.querySelectorAll('.tab-panel').forEach(function(p){
+      p.classList.toggle('active', p.getAttribute('data-panel') === tab);
+    });
+    document.querySelectorAll('.tabbar button').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+    });
+    document.getElementById('tabTitle').textContent = TITLES[tab] || 'Resumen';
+    try { localStorage.setItem(LAST_TAB_KEY, tab); } catch(e){}
+    document.querySelector('.app-content').scrollTop = 0;
+  }
+
+  document.querySelectorAll('.tabbar button').forEach(function(btn){
+    btn.addEventListener('click', function(){ selectTab(btn.getAttribute('data-tab')); });
+  });
+
+  var lastTab = 'resumen';
+  try { lastTab = localStorage.getItem(LAST_TAB_KEY) || 'resumen'; } catch(e){}
+  selectTab(lastTab);
+  renderAll();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  }
+})();
+</script>
+</body>
+</html>
