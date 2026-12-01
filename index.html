@@ -573,8 +573,6 @@
   var last='resumen';try{last=localStorage.getItem(KEY+'-tab')||'resumen';}catch(e){}
   renderAll();selectTab(last);
   if('serviceWorker' in navigator){
-    var had=!!navigator.serviceWorker.controller,reloaded=false;
-    navigator.serviceWorker.addEventListener('controllerchange',function(){if(had&&!reloaded){reloaded=true;location.reload();}});
     window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();}).catch(function(){});});
   }
 })();
