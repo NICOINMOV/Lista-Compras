@@ -193,6 +193,24 @@
     position:absolute; top:3px; right:22%;
     width:6px; height:6px; border-radius:50%; background:var(--accent);
   }
+
+  .field{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+  .field input,.field select{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-width:0;}
+  .field .grow{flex:1 1 150px;}
+  .field .num-in{width:72px;}
+  .btn{font:inherit;font-size:13.5px;font-weight:600;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);}
+  .btn.main{background:var(--ink);color:var(--surface);border-color:var(--ink);}
+  .x{border:none;background:none;color:var(--muted);font-size:20px;padding:0 4px;line-height:1;}
+  .macro{margin-bottom:10px;}
+  .macro .row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;gap:8px;}
+  .macro .track{height:8px;border-radius:5px;background:var(--surface-2);overflow:hidden;}
+  .macro .track div{height:100%;background:var(--muted);}
+  .macro.ok .track div{background:#3e8a5c;} .macro.high .track div{background:#b4573c;}
+  .food{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-bottom:6px;}
+  .food .body{flex:1;min-width:0;} .food .name{font-size:14px;font-weight:600;} .food .note{font-size:12px;color:var(--muted);}
+  .food input{width:68px;font:inherit;font-size:16px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);}
+  .food .u{font-size:12px;color:var(--muted);width:20px;}
+  .tabbar button{min-width:0;padding-left:0;padding-right:0;font-size:10px;}
 </style>
 </head>
 <body>
@@ -229,8 +247,11 @@
         </div>
       </div>
 
+      <p class="panel-note" id="weekLabel"></p>
       <div class="store-rows" id="storeRows"></div>
 
+      <div class="tip-card"><h3>Me falta comprar</h3><ul id="missing"></ul>
+        <div class="field"><button class="btn" id="newWeek">Reiniciar semana</button></div></div>
       <div class="tip-card" style="margin-top:14px"><h3>Trucos para que no se te pudra nada</h3><ul><li><strong>Cocina en tandas:</strong> arroz y pollo domingo, miércoles y viernes.</li><li><strong>Congela la proteína al llegar:</strong> unos 160 g crudos por almuerzo.</li><li><strong>Escalona la maduración:</strong> pide paltas y plátanos en distintos puntos.</li><li><strong>Papas fuera del refrigerador</strong>, en oscuro y ventilado.</li><li><strong>Lechuga envuelta en papel absorbente</strong> dentro de una bolsa o pote.</li></ul></div>
     </section>
 
@@ -239,6 +260,9 @@
       <div class="items">
         <div class="item" data-id="h2-1"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Huevos</div><div class="note">Un maple de 30 + 12 sueltos.</div></div><div class="qty">42 un.</div></div>
       </div>
+      <div class="subgroup-title">Agregados por mí</div>
+      <div class="items" data-custom="huevos"></div>
+      <form class="field" data-add="huevos"><input class="grow" name="n" placeholder="Agregar producto" required><input class="num-in" name="q" placeholder="Cant."><button class="btn main">Agregar</button></form>
     </section>
 
     <section class="tab-panel" data-panel="jumbo">
@@ -249,6 +273,9 @@
         <div class="item" data-id="j2-3"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Pescado</div><div class="note">Para el jueves: cómpralo ese día o congélalo.</div></div><div class="qty">170 g</div></div>
         <div class="item" data-id="j2-4"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Leche sin lactosa con proteína</div><div class="note">Sin inulina ni polioles. Para la avena.</div></div><div class="qty">1 L</div></div>
       </div>
+      <div class="subgroup-title">Agregados por mí</div>
+      <div class="items" data-custom="jumbo"></div>
+      <form class="field" data-add="jumbo"><input class="grow" name="n" placeholder="Agregar producto" required><input class="num-in" name="q" placeholder="Cant."><button class="btn main">Agregar</button></form>
     </section>
 
     <section class="tab-panel" data-panel="super">
@@ -269,6 +296,9 @@
         <div class="item" data-id="s2-10"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Té o infusión</div><div class="note">Manzanilla, menta o jengibre.</div></div><div class="qty">1 caja</div></div>
         <div class="item" data-id="s2-11"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Yerba mate</div><div class="note">Reponer si queda poca.</div></div><div class="qty">según te quede</div></div>
       </div>
+      <div class="subgroup-title">Agregados por mí</div>
+      <div class="items" data-custom="super"></div>
+      <form class="field" data-add="super"><input class="grow" name="n" placeholder="Agregar producto" required><input class="num-in" name="q" placeholder="Cant."><button class="btn main">Agregar</button></form>
     </section>
 
     <section class="tab-panel" data-panel="feria">
@@ -300,6 +330,9 @@
         <div class="item" data-id="f2-17"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Zanahoria</div><div class="note">Mejor cocida.</div></div><div class="qty">4 un.</div></div>
         <div class="item" data-id="f2-18"><div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="body"><div class="name">Papas</div><div class="note">Al horno o freidora de aire. Martes, jueves y domingo.</div></div><div class="qty">400 g</div></div>
       </div>
+      <div class="subgroup-title">Agregados por mí</div>
+      <div class="items" data-custom="feria"></div>
+      <form class="field" data-add="feria"><input class="grow" name="n" placeholder="Agregar producto" required><input class="num-in" name="q" placeholder="Cant."><button class="btn main">Agregar</button></form>
     </section>
 
     <section class="tab-panel" data-panel="menu">
@@ -311,6 +344,20 @@
       <div class="tip-card" style="margin-top:14px"><h3>Viernes</h3><ul><li><strong>Almuerzo:</strong> Pollo + arroz</li><li><strong>Fruta desayuno:</strong> Frutillas</li><li><strong>Fruta colación:</strong> Plátano</li></ul></div>
       <div class="tip-card" style="margin-top:14px"><h3>Sábado</h3><ul><li><strong>Almuerzo:</strong> Carne + arroz</li><li><strong>Fruta desayuno:</strong> Papaya</li><li><strong>Fruta colación:</strong> ½ manzana</li></ul></div>
       <div class="tip-card" style="margin-top:14px"><h3>Domingo</h3><ul><li><strong>Almuerzo:</strong> Pollo o pescado + papa</li><li><strong>Fruta desayuno:</strong> Naranja</li><li><strong>Fruta colación:</strong> Plátano</li></ul></div>
+      <div class="tip-card" style="margin-top:14px"><h3>Qué sacar o mover</h3><ul><li><strong>Durazno:</strong> sacar.</li><li><strong>Manzana:</strong> ½, no todos los días.</li><li><strong>Palta:</strong> solo en la once, sin tomate en la misma comida.</li><li><strong>Pan pita:</strong> blanco o sin gluten en vez de integral.</li><li><strong>Zanahoria:</strong> mejor cocida.</li><li><strong>Fruta:</strong> máximo 2 porciones al día.</li></ul></div>
+    </section>
+
+    <section class="tab-panel" data-panel="macros">
+      <div class="field"><select id="day" class="grow" aria-label="Día"></select><button class="btn" id="train">Día de entreno: no</button></div>
+      <div class="tip-card" style="margin-top:12px"><div id="bars"></div></div>
+      <div class="tip-card"><h3>¿Voy bien?</h3><ul id="advice"></ul></div>
+      <div class="field" style="margin:0 0 10px"><button class="btn main" id="loadMenu">Cargar menú del día</button><button class="btn" id="clearDay">Vaciar día</button></div>
+      <div id="log"></div>
+      <form class="field" id="addFood"><select class="grow" name="f" aria-label="Alimento"></select><input class="num-in" name="a" type="number" step="any" min="0" inputmode="decimal" aria-label="Cantidad" required><button class="btn main">Sumar</button></form>
+      <div class="tip-card" style="margin-top:12px"><h3>Otro alimento (según su etiqueta)</h3>
+        <form class="field" id="addOther"><input class="grow" name="n" placeholder="Nombre" required>
+        <input class="num-in" name="k" type="number" step="any" min="0" placeholder="kcal" required><input class="num-in" name="p" type="number" step="any" min="0" placeholder="Prot g"><input class="num-in" name="c" type="number" step="any" min="0" placeholder="Carb g"><input class="num-in" name="g" type="number" step="any" min="0" placeholder="Grasa g"><button class="btn main">Sumar</button></form></div>
+      <p class="panel-note">Valores aproximados. Metas diarias: 2.000 kcal, 140 g proteína, 180 g carbohidratos, 80 g grasa. Tus registros se guardan solo en este teléfono.</p>
     </section>
 
   </main>
@@ -340,127 +387,188 @@
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></span>
       <span>Menú</span>
     </button>
+    <button data-tab="macros">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V11M12 20V4M20 20v-6"/></svg></span>
+      <span>Macros</span>
+    </button>
   </nav>
 </div>
 
 <script>
 (function(){
-  var STORAGE_KEY = 'lista-compras-app-v2';
-  var LAST_TAB_KEY = 'lista-compras-app-lasttab-v1';
-  var state = {};
-  try {
-    var raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) state = JSON.parse(raw) || {};
-  } catch (e) { state = {}; }
+  var KEY='lista-compras-app-v3';
+  var DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+  var GOAL={k:2000,p:140,c:180,g:80};
+  // base: cantidad a la que corresponden [kcal, proteína, carbohidratos, grasa]
+  var FOODS={
+    huevo:['Huevo','un',1,72,6.3,0.4,4.8], yogur:['Yogur griego protein','g',100,70,9.2,5,1.5],
+    pollo:['Pollo cocido','g',100,165,31,0,3.6], carne:['Carne magra cocida','g',100,200,30,0,8],
+    pescado:['Pescado cocido','g',100,130,25,0,3], atun:['Atún al agua','g',100,110,25,0,1],
+    arroz:['Arroz cocido','g',100,130,2.7,28,0.3], papa:['Papa cocida u horno','g',100,90,2,20,0.1],
+    pita:['Pan pita','un',1,165,5.5,33,0.7], palta:['Palta','g',100,160,2,9,15],
+    aceituna:['Aceitunas','un',1,5,0,0.2,0.5], aceite:['Aceite de oliva','g',10,90,0,0,10],
+    ensalada:['Lechuga, pepino y tomate','g',100,18,1,3.5,0.2], zanahoria:['Zanahoria','g',100,35,0.8,8,0.2],
+    whey:['Scoop ISO 100','un',1,120,25,2,0.5], avena:['Avena tradicional','g',100,380,13,67,7],
+    leche:['Leche sin lactosa con proteína','ml',100,50,6,5,0.5], jamon:['Jamón de pavo','g',100,110,18,2,3],
+    platano:['Plátano','un',1,89,1,23,0.3], manzana:['Manzana','un',1,95,0.5,25,0.3],
+    frutillas:['Frutillas','g',100,32,0.7,7.7,0.3], arandanos:['Arándanos','g',100,57,0.7,14,0.3],
+    kiwi:['Kiwi','un',1,42,0.8,10,0.4], mandarina:['Mandarina','un',1,40,0.6,10,0.2],
+    naranja:['Naranja','un',1,62,1.2,15,0.2], papaya:['Papaya','g',100,43,0.5,11,0.3]
+  };
+  var PLAN=[['pollo','arroz','frutillas',150,'platano',1],['carne','papa','kiwi',1,'platano',1],['pollo','arroz','arandanos',150,'manzana',0.5],['pescado','papa','mandarina',2,'platano',1],['pollo','arroz','frutillas',150,'platano',1],['carne','arroz','papaya',150,'manzana',0.5],['pollo','papa','naranja',1,'platano',1]];
+  var STORES=[{id:'huevos',label:'Fábrica de huevos',tier:'tier-1'},{id:'jumbo',label:'Jumbo',tier:'tier-2'},{id:'super',label:'Unimarc del Parque',tier:'tier-3'},{id:'feria',label:'Feria',tier:'tier-4'}];
+  var TITLES={resumen:'Resumen',huevos:'Fábrica de huevos',jumbo:'Jumbo',super:'Unimarc del Parque',feria:'Feria',menu:'Menú semanal',macros:'Macros'};
+  var CHECK='<div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
 
-  var STORES = [
-    { id:'huevos', label:'Fábrica de huevos', tier:'tier-1', ids:['h2-1'] },
-    { id:'jumbo',  label:'Jumbo',              tier:'tier-2', ids:['j2-1', 'j2-2', 'j2-3', 'j2-4'] },
-    { id:'super',  label:'Unimarc del Parque', tier:'tier-3', ids:['s2-1', 's2-2', 's2-3', 's2-4', 's2-5', 's2-6', 's2-7', 's2-8', 's2-9', 's2-10', 's2-11'] },
-    { id:'feria',  label:'Feria',              tier:'tier-4', ids:['f2-1', 'f2-2', 'f2-3', 'f2-4', 'f2-5', 'f2-6', 'f2-7', 'f2-8', 'f2-9', 'f2-10', 'f2-11', 'f2-12', 'f2-13', 'f2-14', 'f2-15', 'f2-16', 'f2-17', 'f2-18'] }
-  ];
-  var ALL_IDS = STORES.reduce(function(acc,s){ return acc.concat(s.ids); }, []);
-  var TITLES = { resumen:'Resumen', huevos:'Fábrica de huevos', jumbo:'Jumbo', super:'Unimarc del Parque', feria:'Feria', menu:'Menú semanal' };
+  function $(s){return document.querySelector(s);}
+  function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s));}
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+  function monday(){var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d;}
+  function iso(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+  function today(){return (new Date().getDay()+6)%7;}
 
-  function save(){ try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){} }
+  var state;
+  try{state=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+  state=state||{week:iso(monday()),checks:{},custom:[],log:{},train:{}};
+  var day=today();
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+  // Semana nueva: se limpian compras marcadas y registros; los productos agregados se mantienen.
+  function resetWeek(){state.week=iso(monday());state.checks={};state.log={};state.train={};save();}
+  function checkWeek(){if(state.week!==iso(monday())){resetWeek();day=today();renderAll();}}
 
-  var items = Array.prototype.slice.call(document.querySelectorAll('.item'));
-  items.forEach(function(el){
-    var id = el.getAttribute('data-id');
-    if (state[id]) el.classList.add('checked');
-    el.addEventListener('click', function(){
-      var checked = !el.classList.contains('checked');
-      el.classList.toggle('checked', checked);
-      state[id] = checked;
-      save();
-      renderAll();
-    });
-  });
-
-  function ringOffset(circumference, pct){ return circumference - (circumference * pct / 100); }
-
-  var ringFillTop = document.getElementById('ringFillTop');
-  var ringPctTop = document.getElementById('ringPctTop');
-  var ringFillBig = document.getElementById('ringFillBig');
-  var bigNum = document.getElementById('bigNum');
-  var storeRowsEl = document.getElementById('storeRows');
-
-  var CIRC_TOP = 2*Math.PI*16;
-  var CIRC_BIG = 2*Math.PI*65;
-
-  function countChecked(ids){ return ids.filter(function(id){ return !!state[id]; }).length; }
-
-  function renderStoreRows(){
-    storeRowsEl.innerHTML = '';
+  function items(store){return $$('[data-panel="'+store+'"] .item');}
+  function renderCustom(){
     STORES.forEach(function(s){
-      var done = countChecked(s.ids);
-      var total = s.ids.length;
-      var pct = total ? Math.round(done/total*100) : 0;
-      var row = document.createElement('button');
-      row.className = 'store-row';
-      row.innerHTML =
-        '<span class="swatch" style="background:var(--'+s.tier+')"></span>' +
-        '<span class="body"><span class="name">'+s.label+'</span>' +
-        '<span class="bar"><span class="bar-fill" style="width:'+pct+'%"></span></span></span>' +
-        '<span class="count">'+done+'/'+total+'</span>' +
-        '<span class="chev">›</span>';
-      row.addEventListener('click', function(){ selectTab(s.id); });
-      storeRowsEl.appendChild(row);
+      var box=$('[data-custom="'+s.id+'"]');box.innerHTML='';
+      state.custom.filter(function(c){return c.store===s.id;}).forEach(function(c){
+        var it=el('div','item');it.setAttribute('data-id',c.id);it.innerHTML=CHECK;
+        var body=el('div','body');body.appendChild(el('div','name',c.name));it.appendChild(body);
+        if(c.qty)it.appendChild(el('div','qty',c.qty));
+        var x=el('button','x','×');x.setAttribute('data-del',c.id);x.setAttribute('aria-label','Quitar '+c.name);it.appendChild(x);
+        box.appendChild(it);
+      });
     });
   }
-
-  function renderAll(){
-    var totalDone = countChecked(ALL_IDS);
-    var totalAll = ALL_IDS.length;
-    var pctAll = totalAll ? Math.round(totalDone/totalAll*100) : 0;
-
-    ringFillTop.setAttribute('stroke-dasharray', CIRC_TOP.toFixed(1));
-    ringFillTop.setAttribute('stroke-dashoffset', ringOffset(CIRC_TOP, pctAll).toFixed(1));
-    ringPctTop.textContent = pctAll + '%';
-
-    ringFillBig.setAttribute('stroke-dasharray', CIRC_BIG.toFixed(1));
-    ringFillBig.setAttribute('stroke-dashoffset', ringOffset(CIRC_BIG, pctAll).toFixed(1));
-    bigNum.textContent = totalDone + '/' + totalAll;
-
-    renderStoreRows();
-
+  function renderShopping(){
+    var done=0,all=0,rows=$('#storeRows'),miss=$('#missing');rows.innerHTML='';miss.innerHTML='';
     STORES.forEach(function(s){
-      var btn = document.querySelector('.tabbar button[data-tab="'+s.id+'"]');
-      if (!btn) return;
-      var existingDot = btn.querySelector('.dot');
-      var done = countChecked(s.ids);
-      var pending = s.ids.length - done;
-      if (pending > 0 && done > 0) {
-        if (!existingDot) { var dot = document.createElement('span'); dot.className = 'dot'; btn.appendChild(dot); }
-      } else if (existingDot) { existingDot.remove(); }
+      var list=items(s.id),d=0,pend={};
+      list.forEach(function(it){
+        var ok=!!state.checks[it.getAttribute('data-id')];it.classList.toggle('checked',ok);
+        if(ok)d++;else pend[it.querySelector('.name').textContent]=1;
+      });
+      done+=d;all+=list.length;
+      var row=el('button','store-row');
+      row.innerHTML='<span class="swatch" style="background:var(--'+s.tier+')"></span><span class="body"><span class="name">'+s.label+'</span><span class="bar"><span class="bar-fill" style="width:'+(list.length?Math.round(d/list.length*100):0)+'%"></span></span></span><span class="count">'+d+'/'+list.length+'</span><span class="chev">›</span>';
+      row.onclick=function(){selectTab(s.id);};rows.appendChild(row);
+      var names=Object.keys(pend);
+      if(names.length){var li=el('li');li.appendChild(el('strong','',s.label+': '));li.appendChild(document.createTextNode(names.join(', ')));miss.appendChild(li);}
+      var btn=$('.tabbar button[data-tab="'+s.id+'"]'),dot=btn.querySelector('.dot');
+      if(d>0&&d<list.length){if(!dot)btn.appendChild(el('span','dot'));}else if(dot)dot.remove();
     });
+    if(!miss.children.length)miss.appendChild(el('li','','Nada, ya tienes todo.'));
+    var pct=all?Math.round(done/all*100):0;
+    [['#ringFillTop',16],['#ringFillBig',65]].forEach(function(r){var c=2*Math.PI*r[1],f=$(r[0]);f.setAttribute('stroke-dasharray',c.toFixed(1));f.setAttribute('stroke-dashoffset',(c-c*pct/100).toFixed(1));});
+    $('#ringPctTop').textContent=pct+'%';$('#bigNum').textContent=done+'/'+all;
+    var m=monday(),end=new Date(m);end.setDate(m.getDate()+6);
+    $('#weekLabel').textContent='Semana del '+m.getDate()+'/'+(m.getMonth()+1)+' al '+end.getDate()+'/'+(end.getMonth()+1)+'. Se reinicia cada lunes.';
   }
+
+  function menuFor(d){
+    var p=PLAN[d],rice=p[1]==='arroz';
+    var l=[['huevo',3,'Desayuno'],['yogur',120,'Desayuno'],[p[2],p[3],'Desayuno'],
+      [p[0],120,'Almuerzo'],[p[1],rice?120:100,'Almuerzo'],['ensalada',200,'Almuerzo'],['zanahoria',40,'Almuerzo'],['aceituna',6,'Almuerzo'],['aceite',10,'Almuerzo'],['yogur',50,'Almuerzo'],
+      ['whey',1,'Colación'],['yogur',120,'Colación'],[p[4],p[5],'Colación']];
+    if(state.train[d])l.push(['avena',40,'Colación'],['leche',200,'Colación']);
+    return l.concat([['pita',1,'Once'],['huevo',3,'Once'],['palta',70,'Once']]);
+  }
+  function macros(e){
+    if(e.o)return e.o;
+    var f=FOODS[e.f],r=e.a/f[2];return [f[3]*r,f[4]*r,f[5]*r,f[6]*r];
+  }
+  function renderMacros(){
+    var list=state.log[day]||[],t=[0,0,0,0];
+    $('#day').value=day;
+    $('#train').textContent='Día de entreno: '+(state.train[day]?'sí':'no');
+    var log=$('#log');log.innerHTML='';
+    list.forEach(function(e,i){
+      var m=macros(e);m.forEach(function(v,j){t[j]+=v;});
+      var row=el('div','food'),body=el('div','body');
+      body.appendChild(el('div','name',e.o?e.n:FOODS[e.f][0]));
+      body.appendChild(el('div','note',(e.meal?e.meal+' · ':'')+Math.round(m[0])+' kcal · P '+Math.round(m[1])+' · C '+Math.round(m[2])+' · G '+Math.round(m[3])));
+      row.appendChild(body);
+      if(!e.o){var inp=el('input');inp.type='number';inp.min='0';inp.step='any';inp.value=e.a;inp.setAttribute('aria-label','Cantidad');
+        inp.onchange=function(){e.a=Math.max(0,parseFloat(inp.value)||0);save();renderMacros();};
+        row.appendChild(inp);row.appendChild(el('span','u',FOODS[e.f][1]));}
+      var x=el('button','x','×');x.setAttribute('aria-label','Quitar');x.onclick=function(){list.splice(i,1);save();renderMacros();};row.appendChild(x);
+      log.appendChild(row);
+    });
+    var bars=$('#bars');bars.innerHTML='';var adv=[];
+    [['Calorías','k','kcal'],['Proteína','p','g'],['Carbohidratos','c','g'],['Grasa','g','g']].forEach(function(n,j){
+      var goal=GOAL[n[1]],v=Math.round(t[j]),r=v/goal;
+      var top=n[1]==='p'?1.25:1.1,m=el('div','macro'+(r>top?' high':r>=0.9?' ok':'')),row=el('div','row');
+      row.appendChild(el('strong','',n[0]));row.appendChild(el('span','mono',v+' / '+goal+' '+n[2]));m.appendChild(row);
+      var tr=el('div','track'),f=el('div');f.style.width=Math.min(100,r*100)+'%';tr.appendChild(f);m.appendChild(tr);bars.appendChild(m);
+      if(r<0.9)adv.push(n[0]+': te faltan '+(goal-v)+' '+n[2]+'.'+(n[1]==='p'?' Opciones: atún, yogur, pollo o huevo.':n[1]==='c'?' Opciones: arroz, papa, avena o fruta permitida.':''));
+      else if(r>top)adv.push(n[0]+': vas '+(v-goal)+' '+n[2]+' sobre la meta.');
+    });
+    var fruit=list.filter(function(e){return ['platano','manzana','frutillas','arandanos','kiwi','mandarina','naranja','papaya'].indexOf(e.f)>-1;}).length;
+    if(fruit>2)adv.push('Llevas '+fruit+' porciones de fruta: tu pauta sugiere máximo 2.');
+    if(!list.length)adv=['Carga el menú del día o suma lo que comiste.'];
+    else if(!adv.length)adv=['Vas bien: las cuatro metas están dentro del rango.'];
+    var u=$('#advice');u.innerHTML='';adv.forEach(function(a){u.appendChild(el('li','',a));});
+  }
+  function add(e){(state.log[day]=state.log[day]||[]).push(e);save();renderMacros();}
+  function renderAll(){renderCustom();renderShopping();renderMacros();}
 
   function selectTab(tab){
-    document.querySelectorAll('.tab-panel').forEach(function(p){
-      p.classList.toggle('active', p.getAttribute('data-panel') === tab);
-    });
-    document.querySelectorAll('.tabbar button').forEach(function(b){
-      b.classList.toggle('active', b.getAttribute('data-tab') === tab);
-    });
-    document.getElementById('tabTitle').textContent = TITLES[tab] || 'Resumen';
-    try { localStorage.setItem(LAST_TAB_KEY, tab); } catch(e){}
-    document.querySelector('.app-content').scrollTop = 0;
+    if(!TITLES[tab])tab='resumen';
+    $$('.tab-panel').forEach(function(p){p.classList.toggle('active',p.getAttribute('data-panel')===tab);});
+    $$('.tabbar button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===tab);});
+    $('#tabTitle').textContent=TITLES[tab];$('.app-content').scrollTop=0;
+    try{localStorage.setItem(KEY+'-tab',tab);}catch(e){}
   }
 
-  document.querySelectorAll('.tabbar button').forEach(function(btn){
-    btn.addEventListener('click', function(){ selectTab(btn.getAttribute('data-tab')); });
+  document.addEventListener('click',function(ev){
+    var del=ev.target.closest('[data-del]');
+    if(del){var id=del.getAttribute('data-del');state.custom=state.custom.filter(function(c){return c.id!==id;});delete state.checks[id];save();renderAll();return;}
+    var it=ev.target.closest('.item');
+    if(it){var k=it.getAttribute('data-id');state.checks[k]=!state.checks[k];save();renderShopping();}
   });
+  $$('[data-add]').forEach(function(f){f.onsubmit=function(ev){ev.preventDefault();var n=f.elements.n.value.trim();if(!n)return;state.custom.push({id:'c'+Date.now(),store:f.getAttribute('data-add'),name:n,qty:f.elements.q.value.trim()});f.reset();save();renderAll();};});
+  $$('.tabbar button').forEach(function(b){b.onclick=function(){selectTab(b.getAttribute('data-tab'));};});
+  DAYS.forEach(function(d,i){var o=el('option','',d);o.value=i;$('#day').appendChild(o);});
+  $('#day').onchange=function(){day=+this.value;renderMacros();};
+  var sel=$('#addFood').elements.f;
+  Object.keys(FOODS).forEach(function(k){var o=el('option','',FOODS[k][0]+' ('+FOODS[k][1]+')');o.value=k;sel.appendChild(o);});
+  $('#addFood').onsubmit=function(ev){ev.preventDefault();var a=parseFloat(this.elements.a.value);if(!(a>0))return;add({f:sel.value,a:a});this.elements.a.value='';};
+  $('#addOther').onsubmit=function(ev){ev.preventDefault();var e=this.elements;add({n:e.n.value.trim(),o:['k','p','c','g'].map(function(x){return parseFloat(e[x].value)||0;})});this.reset();};
+  // Botones que borran datos: piden un segundo toque.
+  function twice(btn,fn){var label=btn.textContent,t;btn.onclick=function(){if(btn.dataset.sure){clearTimeout(t);delete btn.dataset.sure;btn.textContent=label;fn();}else{btn.dataset.sure=1;btn.textContent='Toca otra vez para confirmar';t=setTimeout(function(){delete btn.dataset.sure;btn.textContent=label;},3000);}};}
+  twice($('#newWeek'),function(){resetWeek();renderAll();});
+  twice($('#clearDay'),function(){delete state.log[day];save();renderMacros();});
+  $('#loadMenu').onclick=function(){
+    var keep=(state.log[day]||[]).filter(function(e){return !e.menu;});
+    state.log[day]=menuFor(day).map(function(x){return {f:x[0],a:x[1],meal:x[2],menu:1};}).concat(keep);save();renderMacros();
+  };
+  $('#train').onclick=function(){
+    state.train[day]=!state.train[day];var l=state.log[day]||[];
+    if(l.some(function(e){return e.menu;})){
+      l=l.filter(function(e){return !e.extra&&!(e.menu&&(e.f==='avena'||e.f==='leche'));});
+      if(state.train[day])l.push({f:'avena',a:40,meal:'Colación',menu:1},{f:'leche',a:200,meal:'Colación',menu:1});
+      state.log[day]=l;
+    }
+    save();renderMacros();
+  };
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)checkWeek();});
 
-  var lastTab = 'resumen';
-  try { lastTab = localStorage.getItem(LAST_TAB_KEY) || 'resumen'; } catch(e){}
-  selectTab(lastTab);
-  renderAll();
-
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function(){
-      navigator.serviceWorker.register('sw.js').catch(function(){});
-    });
+  if(state.week!==iso(monday()))resetWeek();
+  var last='resumen';try{last=localStorage.getItem(KEY+'-tab')||'resumen';}catch(e){}
+  renderAll();selectTab(last);
+  if('serviceWorker' in navigator){
+    var had=!!navigator.serviceWorker.controller,reloaded=false;
+    navigator.serviceWorker.addEventListener('controllerchange',function(){if(had&&!reloaded){reloaded=true;location.reload();}});
+    window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();}).catch(function(){});});
   }
 })();
 </script>

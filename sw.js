@@ -1,4 +1,4 @@
-const CACHE = 'lista-compras-v2';
+const CACHE = 'lista-compras-v3';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
