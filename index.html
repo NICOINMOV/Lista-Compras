@@ -572,8 +572,9 @@
   if(state.week!==iso(monday()))resetWeek();
   var last='resumen';try{last=localStorage.getItem(KEY+'-tab')||'resumen';}catch(e){}
   renderAll();selectTab(last);
+  // Retira la copia sin conexión de versiones anteriores.
   if('serviceWorker' in navigator){
-    window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();}).catch(function(){});});
+    navigator.serviceWorker.getRegistration().then(function(r){if(r)r.unregister();}).catch(function(){});
   }
 })();
 </script>
