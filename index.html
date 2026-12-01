@@ -336,7 +336,7 @@
     </section>
 
     <section class="tab-panel" data-panel="menu">
-      <div class="tip-card" style="margin-top:14px"><h3>Tu día</h3><ul><li><strong>Desayuno:</strong> 3 huevos + 120 g yogur + fruta</li><li><strong>Almuerzo:</strong> 120 g carne, pollo o pescado cocido + arroz (90–150 g cocido) o papa + lechuga, pepino, tomate, zanahoria, aceitunas y dressing de yogur</li><li><strong>Colación:</strong> Scoop ISO 100 + 120 g yogur + fruta. Días de entreno: 40 g avena con 200 ml de leche sin lactosa</li><li><strong>Once:</strong> Pan pita blanco o sin gluten + 3 huevos + ½ palta (jamón opcional)</li></ul></div>
+      <div class="tip-card" style="margin-top:14px"><h3>Tu día</h3><ul><li><strong>Desayuno:</strong> 3 huevos + 120 g yogur + fruta</li><li><strong>Almuerzo:</strong> 120 g carne, pollo o pescado cocido + arroz (90–150 g cocido) o papa + lechuga, pepino, tomate, zanahoria, aceitunas y dressing de yogur</li><li><strong>Colación:</strong> Scoop ISO 100 + 120 g yogur + fruta. Días de entreno: 40 g avena con 200 ml de leche sin lactosa</li><li><strong>Once:</strong> Pan pita blanco o sin gluten + 3 huevos + ½ palta (jamón opcional)</li><li><strong>Creatina monohidratada:</strong> 1 scoop al día</li><li><strong>Noche:</strong> 2 cápsulas de magnesium glycinate (Dr. Jack Nutrition)</li></ul></div>
       <div class="tip-card" style="margin-top:14px"><h3>Lunes</h3><ul><li><strong>Almuerzo:</strong> Pollo + arroz</li><li><strong>Fruta desayuno:</strong> Frutillas</li><li><strong>Fruta colación:</strong> Plátano</li></ul></div>
       <div class="tip-card" style="margin-top:14px"><h3>Martes</h3><ul><li><strong>Almuerzo:</strong> Carne + papa</li><li><strong>Fruta desayuno:</strong> Kiwi</li><li><strong>Fruta colación:</strong> Plátano</li></ul></div>
       <div class="tip-card" style="margin-top:14px"><h3>Miércoles</h3><ul><li><strong>Almuerzo:</strong> Pollo + arroz</li><li><strong>Fruta desayuno:</strong> Arándanos</li><li><strong>Fruta colación:</strong> ½ manzana</li></ul></div>
@@ -349,7 +349,8 @@
 
     <section class="tab-panel" data-panel="macros">
       <div class="field"><select id="day" class="grow" aria-label="Día"></select><button class="btn" id="train">Día de entreno: no</button></div>
-      <div class="tip-card" style="margin-top:12px"><div id="bars"></div></div>
+      <div class="tip-card" style="margin-top:12px"><h3>Suplementos del día</h3><div class="field" id="supps" style="flex-direction:column;align-items:stretch;margin:0"></div></div>
+      <div class="tip-card"><div id="bars"></div></div>
       <div class="tip-card"><h3>¿Voy bien?</h3><ul id="advice"></ul></div>
       <div class="field" style="margin:0 0 10px"><button class="btn main" id="loadMenu">Cargar menú del día</button><button class="btn" id="clearDay">Vaciar día</button></div>
       <div id="log"></div>
@@ -416,6 +417,7 @@
     naranja:['Naranja','un',1,62,1.2,15,0.2], papaya:['Papaya','g',100,43,0.5,11,0.3]
   };
   var PLAN=[['pollo','arroz','frutillas',150,'platano',1],['carne','papa','kiwi',1,'platano',1],['pollo','arroz','arandanos',150,'manzana',0.5],['pescado','papa','mandarina',2,'platano',1],['pollo','arroz','frutillas',150,'platano',1],['carne','arroz','papaya',150,'manzana',0.5],['pollo','papa','naranja',1,'platano',1]];
+  var SUPPS=[['creatina','Creatina monohidratada · 1 scoop'],['magnesio','Magnesium glycinate Dr. Jack · 2 cápsulas (noche)']];
   var STORES=[{id:'huevos',label:'Fábrica de huevos',tier:'tier-1'},{id:'jumbo',label:'Jumbo',tier:'tier-2'},{id:'super',label:'Unimarc del Parque',tier:'tier-3'},{id:'feria',label:'Feria',tier:'tier-4'}];
   var TITLES={resumen:'Resumen',huevos:'Fábrica de huevos',jumbo:'Jumbo',super:'Unimarc del Parque',feria:'Feria',menu:'Menú semanal',macros:'Macros'};
   var CHECK='<div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
@@ -433,7 +435,7 @@
   var day=today();
   function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
   // Semana nueva: se limpian compras marcadas y registros; los productos agregados se mantienen.
-  function resetWeek(){state.week=iso(monday());state.checks={};state.log={};state.train={};save();}
+  function resetWeek(){state.week=iso(monday());state.checks={};state.log={};state.train={};state.supp={};save();}
   function checkWeek(){if(state.week!==iso(monday())){resetWeek();day=today();renderAll();}}
 
   function items(store){return $$('[data-panel="'+store+'"] .item');}
@@ -489,6 +491,7 @@
   function renderMacros(){
     var list=state.log[day]||[],t=[0,0,0,0];
     $('#day').value=day;
+    renderSupps();
     $('#train').textContent='Día de entreno: '+(state.train[day]?'sí':'no');
     var log=$('#log');log.innerHTML='';
     list.forEach(function(e,i){
@@ -517,6 +520,15 @@
     if(!list.length)adv=['Carga el menú del día o suma lo que comiste.'];
     else if(!adv.length)adv=['Vas bien: las cuatro metas están dentro del rango.'];
     var u=$('#advice');u.innerHTML='';adv.forEach(function(a){u.appendChild(el('li','',a));});
+  }
+  function renderSupps(){
+    var box=$('#supps'),taken=(state.supp||{})[day]||{};box.innerHTML='';
+    SUPPS.forEach(function(s){
+      var on=!!taken[s[0]],b=el('button','btn'+(on?' main':''),(on?'✓ ':'○ ')+s[1]);
+      b.type='button';b.setAttribute('aria-pressed',on);b.style.textAlign='left';
+      b.onclick=function(){state.supp=state.supp||{};var d=state.supp[day]=state.supp[day]||{};d[s[0]]=!d[s[0]];save();renderSupps();};
+      box.appendChild(b);
+    });
   }
   function add(e){(state.log[day]=state.log[day]||[]).push(e);save();renderMacros();}
   function planned(d){return menuFor(d).map(function(x){return {f:x[0],a:x[1],meal:x[2],menu:1};});}
