@@ -357,7 +357,7 @@
       <div class="tip-card" style="margin-top:12px"><h3>Otro alimento (según su etiqueta)</h3>
         <form class="field" id="addOther"><input class="grow" name="n" placeholder="Nombre" required>
         <input class="num-in" name="k" type="number" step="any" min="0" placeholder="kcal" required><input class="num-in" name="p" type="number" step="any" min="0" placeholder="Prot g"><input class="num-in" name="c" type="number" step="any" min="0" placeholder="Carb g"><input class="num-in" name="g" type="number" step="any" min="0" placeholder="Grasa g"><button class="btn main">Sumar</button></form></div>
-      <p class="panel-note">Valores aproximados. Metas diarias: 2.000 kcal, 140 g proteína, 180 g carbohidratos, 80 g grasa. Tus registros se guardan solo en este teléfono.</p>
+      <p class="panel-note">El menú de hoy se carga solo: quita o ajusta lo que no comiste. Valores aproximados. Metas diarias: 2.000 kcal, 140 g proteína, 180 g carbohidratos, 80 g grasa. Tus registros se guardan solo en este teléfono.</p>
     </section>
 
   </main>
@@ -519,7 +519,11 @@
     var u=$('#advice');u.innerHTML='';adv.forEach(function(a){u.appendChild(el('li','',a));});
   }
   function add(e){(state.log[day]=state.log[day]||[]).push(e);save();renderMacros();}
-  function renderAll(){renderCustom();renderShopping();renderMacros();}
+  function planned(d){return menuFor(d).map(function(x){return {f:x[0],a:x[1],meal:x[2],menu:1};});}
+  // El menú de hoy se carga solo una vez; si lo editas o lo vacías, se respeta.
+  var seen=new Date().toDateString();
+  function autoToday(){var d=today();if(state.log[d]===undefined){state.log[d]=planned(d);save();}}
+  function renderAll(){autoToday();renderCustom();renderShopping();renderMacros();}
 
   function selectTab(tab){
     if(!TITLES[tab])tab='resumen';
@@ -546,10 +550,10 @@
   // Botones que borran datos: piden un segundo toque.
   function twice(btn,fn){var label=btn.textContent,t;btn.onclick=function(){if(btn.dataset.sure){clearTimeout(t);delete btn.dataset.sure;btn.textContent=label;fn();}else{btn.dataset.sure=1;btn.textContent='Toca otra vez para confirmar';t=setTimeout(function(){delete btn.dataset.sure;btn.textContent=label;},3000);}};}
   twice($('#newWeek'),function(){resetWeek();renderAll();});
-  twice($('#clearDay'),function(){delete state.log[day];save();renderMacros();});
+  twice($('#clearDay'),function(){state.log[day]=[];save();renderMacros();});
   $('#loadMenu').onclick=function(){
     var keep=(state.log[day]||[]).filter(function(e){return !e.menu;});
-    state.log[day]=menuFor(day).map(function(x){return {f:x[0],a:x[1],meal:x[2],menu:1};}).concat(keep);save();renderMacros();
+    state.log[day]=planned(day).concat(keep);save();renderMacros();
   };
   $('#train').onclick=function(){
     state.train[day]=!state.train[day];var l=state.log[day]||[];
@@ -560,7 +564,10 @@
     }
     save();renderMacros();
   };
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)checkWeek();});
+  document.addEventListener('visibilitychange',function(){
+    if(document.hidden)return;checkWeek();
+    if(seen!==new Date().toDateString()){seen=new Date().toDateString();day=today();renderAll();}
+  });
 
   if(state.week!==iso(monday()))resetWeek();
   var last='resumen';try{last=localStorage.getItem(KEY+'-tab')||'resumen';}catch(e){}
