@@ -572,9 +572,9 @@
   if(state.week!==iso(monday()))resetWeek();
   var last='resumen';try{last=localStorage.getItem(KEY+'-tab')||'resumen';}catch(e){}
   renderAll();selectTab(last);
-  // Retira la copia sin conexión de versiones anteriores.
+  // Copia sin conexión: la lista abre y se puede marcar sin internet.
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.getRegistration().then(function(r){if(r)r.unregister();}).catch(function(){});
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(function(){});
   }
 })();
 </script>
